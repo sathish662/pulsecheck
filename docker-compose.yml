@@ -1,0 +1,48 @@
+# docker-compose.yml — PulseCheck local deployment stack (Req 9.1–9.4)
+#
+# Usage:
+#   cp .env.example .env          # configure environment variables
+#   docker-compose up --build     # build and start the service
+#   docker-compose down           # stop and remove containers
+#
+# To enable file-based logging, set LOG_FILE_PATH in your .env and
+# uncomment the volume mount under the pulsecheck service below.
+
+services:
+  pulsecheck:
+    # Req 9.1 — build from the local Dockerfile
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    # Req 9.2 — map container port to host port from .env (default 8000)
+    ports:
+      - "${PORT:-8000}:${PORT:-8000}"
+
+    # Req 9.3 — pass all six runtime config variables via env_file
+    env_file:
+      - .env
+
+    # Explicit environment block ensures defaults apply even without a .env file
+    environment:
+      PORT: "${PORT:-8000}"
+      CPU_THRESHOLD: "${CPU_THRESHOLD:-90}"
+      MEMORY_THRESHOLD: "${MEMORY_THRESHOLD:-90}"
+      EXTERNAL_CHECK_TIMEOUT: "${EXTERNAL_CHECK_TIMEOUT:-5}"
+      EXTERNAL_CHECK_URL: "${EXTERNAL_CHECK_URL:-}"
+      LOG_LEVEL: "${LOG_LEVEL:-INFO}"
+
+    # Req 9.4 — named volume for log files when file-based logging is enabled.
+    # Uncomment the volume mount below and set LOG_FILE_PATH in your .env
+    # (e.g. LOG_FILE_PATH=/app/logs/pulsecheck.log) to persist log files.
+    #
+    # volumes:
+    #   - pulsecheck_logs:/app/logs
+
+    restart: unless-stopped
+
+# Req 9.4 — named volume declaration for log file persistence.
+# Uncomment when enabling the volume mount above.
+#
+# volumes:
+#   pulsecheck_logs:

@@ -1,0 +1,14 @@
+# Runtime dependencies
+fastapi==0.136.1
+uvicorn==0.47.0
+psutil==7.2.2
+httpx==0.28.1
+pydantic-settings==2.14.1
+
+# Testing dependencies
+pytest==9.0.3
+pytest-cov==7.1.0
+hypothesis==6.152.9
+
+# Linting
+flake8==7.3.0

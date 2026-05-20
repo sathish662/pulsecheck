@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - "**"
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+
+    steps:
+      # Stage 1: Checkout
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Stage 2: Python 3.11 setup
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      # Stage 3: Dependency install with requirements.txt hash cache
+      - name: Cache Python dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-${{ hashFiles('requirements.txt') }}
+          restore-keys: |
+            ${{ runner.os }}-pip-
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      # Stage 4: flake8 lint on app/ and tests/
+      - name: Lint with flake8
+        run: flake8 app/ tests/
+
+      # Stage 5: pytest with coverage
+      - name: Run tests with coverage
+        run: pytest tests/ --cov=app --cov-report=term-missing --cov-fail-under=80
+
+      # Stage 6: Docker image build
+      - name: Build Docker image
+        run: docker build -t pulsecheck:ci .
+
+      # Stage 7: Deployment simulation
+      - name: Simulate deployment
+        run: echo "Deployment simulation successful"
